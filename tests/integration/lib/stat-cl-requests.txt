@@ -1,0 +1,424 @@
+# Each case lists a command and the settings to check in both CLI modes.
+# Local keys are STATbin settings. <flag> means STATbin receives the key with an empty value.
+# Remote keys are fields received in the JSON request.
+
+[automatic topology]
+args = --depth 2 --auto-topo 123
+short_args = -d 2 -a 123
+legacy_args = --depth 2 --autotopo 123
+local =
+    d = <absent>
+    target = 123
+remote =
+    mode = attach
+    pid = 123
+    topology_type = <absent>
+
+# --app-nodes lets STAT communication processes share the application nodes.
+# 123 is a placeholder launcher PID. The harness never attaches to it.
+[depth and shared nodes]
+args = --depth 2 --app-nodes 123
+short_args = -d 2 -A 123
+legacy_args = --depth 2 --appnodes 123
+local =
+    d = 2
+    A = <flag>
+    target = 123
+remote =
+    mode = attach
+    pid = 123
+    topology_type = depth
+    topology = 2
+    cp_policy = share app nodes
+
+[fan-out and exclusive nodes]
+args = --fan-out 4 --exclusive --nodes node-a --procs 3 123
+short_args = -f 4 -x -n node-a -p 3 123
+legacy_args = --fanout 4 --exclusive --nodes node-a --procs 3 123
+local =
+    f = 4
+    x = <flag>
+    n = node-a
+    p = 3
+    target = 123
+remote =
+    mode = attach
+    pid = 123
+    topology_type = max fanout
+    topology = 4
+    cp_policy = exclusive
+    communication_nodes = node-a
+    comm_procs_per_node = 3
+
+[custom topology]
+args = --user-topology 2-4 --nodes-file /opt/nodes --daemons-per-node 2 123
+short_args = -u 2-4 -N /opt/nodes -z 2 123
+legacy_args = --usertopology 2-4 --nodesfile /opt/nodes --daemonspernode 2 123
+local =
+    u = 2-4
+    N = /opt/nodes
+    z = 2
+    target = 123
+remote =
+    mode = attach
+    pid = 123
+    topology_type = custom
+    topology = 2-4
+    nodes_file = /opt/nodes
+    daemons_per_node = 2
+
+[job label and executable paths]
+args = --job-id label --daemon /opt/STATD --filter /opt/filter.so 123
+short_args = -j label -D /opt/STATD -F /opt/filter.so 123
+legacy_args = --jobid label --daemon /opt/STATD --filter /opt/filter.so 123
+local =
+    j = label
+    D = /opt/STATD
+    F = /opt/filter.so
+    target = 123
+remote =
+    mode = attach
+    pid = 123
+    output_job_id = label
+    tool_daemon_path = /opt/STATD
+    filter_path = /opt/filter.so
+
+[OpenMP and Python frame decoding]
+args = --with-openmp --python-trace --with-line --count-rep 123
+short_args = -o -y -i -U 123
+legacy_args = --withopenmp --pythontrace --withline --countrep 123
+local =
+    o = <flag>
+    y = <flag>
+    i = <flag>
+    U = <flag>
+    target = 123
+remote =
+    mode = attach
+    pid = 123
+    with_openmp = True
+    python_trace = True
+    sample_type = function and line
+    edge_type = count and representative
+
+[module offsets and launcher host]
+args = --with-module-offset host:123
+short_args = -m host:123
+legacy_args = --withmoduleoffset host:123
+local =
+    m = <flag>
+    target = host:123
+remote =
+    mode = attach
+    pid = 123
+    sample_type = module offset
+    remote_host = host
+
+[program counters]
+args = --backend dyninst --with-pc 123
+short_args = --backend dyninst -P 123
+legacy_args = --backend dyninst --withpc 123
+local =
+    backend = dyninst
+    P = <flag>
+    target = 123
+remote =
+    mode = attach
+    pid = 123
+    backend = dyninst
+    sample_type = function and pc
+
+[PyStack with serial targets]
+args = --pystack --native --with-children --serial python@host:123 456
+short_args = -K --native --with-children -I python@host:123 456
+local =
+    backend = pystack
+    native = <flag>
+    children = <flag>
+    target = -I python@host:123 456
+remote =
+    mode = serial
+    backend = pystack
+    native = True
+    with_children = True
+    processes = python@host:123 456
+
+[CPU GDB with host threads]
+args = --gdb --gdb-path /usr/bin/gdb --with-threads 123
+short_args = -G --gdb-path /usr/bin/gdb -w 123
+legacy_args = --gdb --gdb-path /usr/bin/gdb --withthreads 123
+local =
+    backend = gdb
+    w = <flag>
+    W = <absent>
+    Q = <absent>
+    target = 123
+remote =
+    mode = attach
+    pid = 123
+    backend = gdb
+    gdb_path = /usr/bin/gdb
+    with_threads = True
+    with_device_threads = False
+    cuda_quick = False
+
+[CUDA-GDB device stacks]
+args = --backend gdb --gdb-path /opt/cuda-gdb --with-device-threads 123
+short_args = --backend gdb --gdb-path /opt/cuda-gdb -W 123
+local =
+    backend = gdb
+    W = <flag>
+    w = <absent>
+    Q = <absent>
+    target = 123
+remote =
+    mode = attach
+    pid = 123
+    backend = gdb
+    gdb_path = /opt/cuda-gdb
+    with_device_threads = True
+    with_threads = False
+    cuda_quick = False
+
+[CUDA-GDB host and device threads]
+args = --gdb --gdb-path /opt/cuda-gdb --with-threads --with-device-threads 123
+short_args = -G --gdb-path /opt/cuda-gdb -w -W 123
+local =
+    backend = gdb
+    w = <flag>
+    W = <flag>
+    target = 123
+remote =
+    mode = attach
+    pid = 123
+    backend = gdb
+    gdb_path = /opt/cuda-gdb
+    with_threads = True
+    with_device_threads = True
+
+[CUDA Quick with device threads only]
+args = --gdb --gdb-path /opt/cuda-gdb --cuda-quick --with-device-threads 123
+short_args = -G --gdb-path /opt/cuda-gdb -Q -W 123
+legacy_args = --gdb --gdb-path /opt/cuda-gdb --cudaquick --with-device-threads 123
+local =
+    backend = gdb
+    Q = <flag>
+    W = <flag>
+    w = <absent>
+    target = 123
+remote =
+    mode = attach
+    pid = 123
+    backend = gdb
+    gdb_path = /opt/cuda-gdb
+    cuda_quick = True
+    with_device_threads = True
+    with_threads = False
+
+[CUDA Quick requires device threads]
+args = --gdb --with-threads --cuda-quick 123
+short_args = -G -w -Q 123
+local =
+    exit = 2
+    stdout = --cuda-quick requires --with-device-threads
+remote =
+    error = --cuda-quick requires --with-device-threads
+
+[Device threads require the GDB backend]
+args = --with-device-threads 123
+short_args = -W 123
+local =
+    exit = 2
+    stdout = --with-device-threads requires --backend gdb
+remote =
+    error = --with-device-threads requires --backend gdb
+
+[GDB path requires the GDB backend]
+args = --gdb-path /opt/cuda-gdb 123
+local =
+    exit = 2
+    stdout = --gdb-path requires a nonempty path and --backend gdb
+remote =
+    error = --gdb-path requires a nonempty path and --backend gdb
+
+[trace and retry settings]
+args = --trace-freq 2500 --traces 2 --sample-individual --retries 0 --retry-freq 17 --max-daemon-threads 8 123
+short_args = -T 2500 -t 2 -S -r 0 -R 17 -H 8 123
+legacy_args = --tracefreq 2500 --traces 2 --sampleindividual --retries 0 --retryfreq 17 --maxdaemonthreads 8 123
+local =
+    T = 2500
+    t = 2
+    S = <flag>
+    r = 0
+    R = 17
+    H = 8
+    target = 123
+remote =
+    mode = attach
+    pid = 123
+    num_traces = 2
+    trace_frequency_ms = 2500
+    individual = True
+    num_retries = 0
+    retry_freq = 17
+    max_threads_per_daemon = 8
+
+[comprehensive mode]
+args = --traces 2 --comprehensive --quiet 123
+short_args = -t 2 -c -q 123
+local =
+    t = 2
+    c = <flag>
+    q = <flag>
+    target = 123
+remote =
+    mode = attach
+    pid = 123
+    num_traces = 2
+    comprehensive = True
+    verbosity = error
+
+[logging]
+args = --log-dir /opt/logs --log FE --log BE --log CP --log SW --log SWERR --mrnet-printf --verbose 123
+short_args = -L /opt/logs -l FE -l BE -l CP -l SW -l SWERR -M -v 123
+legacy_args = --logdir /opt/logs --log FE --log BE --log CP --log SW --log SWERR --mrnetprintf --verbose 123
+local =
+    L = /opt/logs
+    M = <flag>
+    v = <flag>
+    l = FE BE CP SW SWERR
+    target = 123
+remote =
+    mode = attach
+    pid = 123
+    log_dir = /opt/logs
+    log_frontend = True
+    log_backend = True
+    log_cp = True
+    log_sw = True
+    log_swerr = True
+    use_mrnet_printf = True
+    verbosity = full
+
+[launch argument boundary]
+args = --sleep 1 --traces 1 --create worker -- --remote-login -C
+short_args = -s 1 -t 1 -C worker -- --remote-login -C
+local =
+    s = 1
+    t = 1
+    target = -C worker -- --remote-login -C
+remote =
+    delay = 1
+    num_traces = 1
+    mode = launch
+    argv = worker -- --remote-login -C
+
+[legacy spellings and combined frame details]
+args = --withline --withpc --sampleindividual 123
+short_args = -i -P -S 123
+local =
+    i = <flag>
+    P = <flag>
+    S = <flag>
+    target = 123
+remote =
+    mode = attach
+    pid = 123
+    frame_details = 'function and line' 'function and pc'
+    individual = True
+
+[last topology option wins]
+args = --depth 4 --fan-out 8 123
+short_args = -d 4 -f 8 123
+legacy_args = --depth 4 --fanout 8 123
+local =
+    f = 8
+    target = 123
+remote =
+    mode = attach
+    pid = 123
+    topology_type = max fanout
+    topology = 8
+
+[DySect]
+args = --dysect-api session --dysect-api-batch 5 --dysect-api-arg value 123
+short_args = -X session -b 5 -Y value 123
+legacy_args = --dysectapi session --dysectapi_batch 5 --dysectapi_arg value 123
+local =
+    X = session
+    b = 5
+    Y = value
+    target = 123
+remote =
+    error = Remote Connect does not support DySect.
+
+[attach by Slurm job ID]
+args = --attach-job 456 --scheduler slurm
+local =
+    jobid = 456
+    scheduler = slurm
+    target = 456
+remote =
+    mode = jobid
+    jobid = 456
+    scheduler = slurm
+
+[attach inside a Flux allocation]
+args = --attach-job fApp --flux-allocation fOuter
+local =
+    jobid = fApp
+    scheduler = flux
+    allocation = fOuter
+    target = fApp
+remote =
+    mode = jobid
+    jobid = fApp
+    scheduler = flux
+    allocation = fOuter
+
+[list running jobs]
+args = --list-jobs --scheduler slurm
+local =
+    scheduler = slurm
+remote =
+    method = jobs.list
+    scheduler = slurm
+    recursive = True
+    stdout = {"jobs": []}
+
+[server status]
+args = --status
+local =
+    exit = 2
+    stdout = --status requires --remote-login
+remote =
+    method = health
+    stdout = {"hostname": "capture", "stat_version": "test-version", "scheduler": "slurm"}
+
+[version]
+args = --version
+short_args = -V
+local =
+    stdout = STAT-test-version
+remote =
+    method = health
+    stdout = STAT-test-version
+
+[help]
+args = --help
+short_args = -h
+local =
+    stdout = usage: stat-cl
+remote =
+    exit = 0
+    early_output = usage: stat-cl
+
+[download directory and response detail]
+args = --response-detail paths --with-line 123
+short_args = --response-detail paths -i 123
+legacy_args = --response-detail paths --withline 123
+local =
+remote =
+    mode = attach
+    pid = 123
+    sample_type = function and line
